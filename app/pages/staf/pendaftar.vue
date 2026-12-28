@@ -29,10 +29,14 @@ const { data: classes, refresh: refreshClasses } = await useFetch('/api/classes'
 
 const message = ref('')
 
+// Status changes that the server doesn't have (yet). What a guest changes only lives here.
+const changes = ref<Record<number, Status>>({})
+const statusOf = (registration: StaffRegistration) => changes.value[registration.id] ?? registration.status
+
 async function changeStatus(registration: StaffRegistration, event: Event) {
-  const select = event.target as HTMLSelectElement
-  const next = select.value as Status
+  const next = (event.target as HTMLSelectElement).value as Status
   const done = `Status ${registration.name} sekarang ${STATUSES[next]}.`
+  changes.value[registration.id] = next
 
   if (isGuest.value) {
     message.value = `${done} Karena kamu tamu, ini kembali seperti semula setelah halaman dimuat ulang.`
@@ -41,12 +45,12 @@ async function changeStatus(registration: StaffRegistration, event: Event) {
 
   try {
     await $fetch(`/api/staff/registrations/${registration.id}`, { method: 'PATCH', body: { status: next } })
-    message.value = done
     await Promise.all([refresh(), refreshClasses()])
+    message.value = done
   } catch (caught) {
-    select.value = registration.status
     message.value = (caught as FetchError).data?.message ?? 'Status belum tersimpan. Coba lagi.'
   }
+  delete changes.value[registration.id]
 }
 
 const formatPhone = (phone: string) => phone.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')
@@ -89,7 +93,7 @@ const formatPhone = (phone: string) => phone.replace(/^(\d{4})(\d{4})(\d+)$/, '$
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in data.registrations" :key="item.id" :class="{ cancelled: item.status === 'batal' }">
+        <tr v-for="item in data.registrations" :key="item.id" :class="{ cancelled: statusOf(item) === 'batal' }">
           <th scope="row" class="name">
             {{ item.name }}
             <span>{{ item.email }}</span>
@@ -105,7 +109,7 @@ const formatPhone = (phone: string) => phone.replace(/^(\d{4})(\d{4})(\d+)$/, '$
           </td>
           <td class="date">{{ formatShortDate(item.createdOn) }}, {{ item.createdTime }}</td>
           <td class="status">
-            <select class="select" :value="item.status" :aria-label="`Status ${item.name}`" @change="changeStatus(item, $event)">
+            <select class="select" :value="statusOf(item)" :aria-label="`Status ${item.name}`" @change="changeStatus(item, $event)">
               <option v-for="id in STATUS_IDS" :key="id" :value="id">{{ STATUSES[id] }}</option>
             </select>
           </td>
