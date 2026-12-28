@@ -27,10 +27,9 @@ footer {
 }
 
 .inner {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 1.75rem 4rem;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   padding-block: clamp(2.5rem, 5vw, 3.5rem);
 }
 
@@ -40,10 +39,13 @@ footer {
   max-width: 32.5rem;
 }
 
+/* Two columns of links, filled from top to bottom. */
 nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  align-content: start;
+  display: grid;
+  gap: 0.5rem 3rem;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
 }
 
 nav a {
@@ -62,13 +64,13 @@ nav a:hover {
 
 @media (max-width: 759px) {
   .inner {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   nav {
-    flex-direction: column;
+    column-gap: 1.75rem;
     font-size: 1rem;
-    order: 1;
+    justify-content: start;
   }
 }
 </style>
