@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/jadwal', label: 'Jadwal' },
   { to: '/tes', label: 'Tes level' },
   { to: '/pendaftaran', label: 'Cek pendaftaran' },
+  { to: '/faq', label: 'FAQ' },
 ]
 </script>
 
