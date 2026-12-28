@@ -12,6 +12,7 @@
         <NuxtLink to="/jadwal">Jadwal</NuxtLink>
         <NuxtLink to="/tes">Tes level</NuxtLink>
         <NuxtLink to="/pendaftaran">Cek pendaftaran</NuxtLink>
+        <NuxtLink to="/faq">Pertanyaan umum</NuxtLink>
         <NuxtLink to="/staf">Halaman staf</NuxtLink>
       </nav>
     </div>
